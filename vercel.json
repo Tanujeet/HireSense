@@ -1,0 +1,7 @@
+{
+  "functions": {
+    "app/api/resume/analyze/route.ts": {
+      "maxDuration": 30
+    }
+  }
+}

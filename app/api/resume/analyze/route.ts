@@ -25,11 +25,14 @@ export async function POST(req: NextRequest) {
   }
 
   try {
-    const cohereRes = await axios.post(
-      "https://api.cohere.ai/v1/generate",
-      {
-        model: "command-r-plus",
-        prompt: `You are an ATS (Applicant Tracking System) and resume evaluator.
+  const cohereRes = await axios.post(
+    "https://api.cohere.com/v2/chat",
+    {
+      model: "command-r-plus-08-2024",
+      messages: [
+        {
+          role: "user",
+          content: `You are an ATS (Applicant Tracking System) and resume evaluator.
 
 You must ALWAYS reply in the following format:
 
@@ -50,18 +53,21 @@ Resume:
 """
 ${resumeText}
 """`,
-        temperature: 0.5,
-        max_tokens: 700,
-      },
-      {
-        headers: {
-          Authorization: `Bearer ${process.env.COHERE_API_KEY}`,
-          "Content-Type": "application/json",
         },
-      }
-    );
+      ],
+      temperature: 0.5,
+      max_tokens: 700,
+    },
+    {
+      headers: {
+        Authorization: `Bearer ${process.env.COHERE_API_KEY}`,
+        "Content-Type": "application/json",
+      },
+    },
+  );
 
-    const aiFeedback = cohereRes.data.generations?.[0]?.text?.trim();
+  // Response structure v2 mein alag hai
+  const aiFeedback = cohereRes.data.message?.content?.[0]?.text?.trim();
 
     if (!aiFeedback) {
       return NextResponse.json(
